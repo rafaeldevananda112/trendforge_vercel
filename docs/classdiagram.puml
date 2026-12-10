@@ -1,0 +1,238 @@
+@startuml TrendForge Class Diagram
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+
+title TrendForge - UML Class Diagram
+
+class Main {
+  -{static} main(args : String[])
+}
+
+class HttpRouter {
+  -trends : TrendRepository
+  -countries : CountryRepository
+  -projects : ProjectRepository
+  -engine : AIEngine
+  -googleCache : Trend[]
+  -webRoot : File
+  +start(port : int)
+  -handle(ex : HttpExchange)
+  -handleApi(ex, method, path)
+  -serveStatic(ex, path)
+  -findTrendAny(id : int)
+  -fetchGoogleTrends(country : String)
+  -geoFor(country : String)
+  -shuffle(arr : Trend[])
+  -queryParam(query, name)
+}
+
+class TrendRepository {
+  -{field} MAX_TRENDS : int = 200
+  -{field} MAX_AGE_DAYS : int = 14
+  -{field} MIN_FEED_SIZE : int = 60
+  -trends : Trend[]
+  -count : int
+  -file : File
+  +findById(id : int)
+  +feedOrder() : Trend[]
+  +feedOrderFiltered(country) : Trend[]
+  +purgeAndRefresh() : int
+  +countByCountry(country) : int
+  +reassignCountry(country, fallback)
+  +load() / save()
+}
+
+class CountryRepository {
+  -{field} GLOBAL : String = "Global"
+  -countries : String[]
+  -count : int
+  -file : File
+  +add(country) 
+  +remove(country)
+  +all() : String[]
+  +contains(country) : boolean
+}
+
+class ProjectRepository {
+  -projects : SavedProject[]
+  -count : int
+  -file : File
+  +add(trendId, name, title, script)
+  +delete(id : int) : boolean
+  +findById(id : int)
+  +load() / save()
+}
+
+class AIEngine {
+  +generateIdeas(trend, seed) : ContentIdea[]
+  +refineUserIdea(trend, idea, seed)
+  +generateScript(trend, idea, seed) : String
+  +generateRundown(trend, idea, seed) : String
+  -keyPhrase(idea : String)
+}
+
+class TrendGenerator {
+  +randomTrend(id : int) : Trend
+  -placeCountry(placeB : String)
+}
+
+class GoogleTrendsFetcher {
+  +fetch(geo : String) : GoogleTrend[]
+  -download(url : String) : String
+  -parse(xml : String) : GoogleTrend[]
+}
+
+abstract class Trend {
+  #id : int
+  #name : String
+  #platform : String
+  #category : String
+  #popularity : int
+  #country : String
+  #createdAt : long
+  +{abstract} describe() : String
+  +{abstract} copySteps() : String[]
+  +{abstract} getVocabulary() : WordBank
+  +heatScore() : double
+  +getDaysSinceViral() : int
+  +toFileLine() : String
+}
+
+class DanceTrend {
+  +describe() : String
+  +copySteps() : String[]
+  +getVocabulary() : WordBank
+}
+
+class MemeTrend {
+  +describe() : String
+  +copySteps() : String[]
+  +getVocabulary() : WordBank
+}
+
+class PlaceTrend {
+  +describe() : String
+  +copySteps() : String[]
+  +getVocabulary() : WordBank
+}
+
+class AudioTrend {
+  +describe() : String
+  +copySteps() : String[]
+  +getVocabulary() : WordBank
+}
+
+class GoogleSearchTrend {
+  -traffic : String
+  -newsTitle : String
+  -newsUrl : String
+  +describe() : String
+  +copySteps() : String[]
+  +getVocabulary() : WordBank
+}
+
+abstract class ContentIdea {
+  #title : String
+  #hook : String
+  #twist : String
+  #difficulty : String
+  #trend : Trend
+  +{abstract} structure() : String
+  +{abstract} estimatedDuration() : String
+}
+
+class VideoIdea {
+  +structure() : String
+  +estimatedDuration() : String
+}
+
+class ReelIdea {
+  +structure() : String
+  +estimatedDuration() : String
+}
+
+class WordBank {
+  -shots : String[]
+  -transitions : String[]
+  -tips : String[]
+  -hashtags : String[]
+}
+
+class SavedProject {
+  -id : int
+  -trendId : int
+  -trendName : String
+  -ideaTitle : String
+  -scriptText : String
+  -createdAt : long
+  +toFileLine() : String
+  +{static} fromFileLine(line)
+}
+
+class GoogleTrend {
+  -title : String
+  -traffic : String
+  -newsTitle : String
+  -newsUrl : String
+  +getTraffic() : String
+  +getTrafficValue() : int
+}
+
+class Randomizer {
+  -state : long
+  +nextInt(bound : int) : int
+  +pick(options : String[]) : String
+}
+
+class JsonWriter {
+  -sb : StringBuilder
+  +put(key, value) : JsonWriter
+  +putInt(key, value) : JsonWriter
+  +beginArray(key) : JsonWriter
+  +toJson() : String
+}
+
+class JsonParser {
+  +{static} getString(json, key) : String
+  +{static} getInt(json, key, fallback) : int
+}
+
+class TrendNotFoundException extends Exception
+class InvalidUserIdeaException extends Exception
+class InvalidCountryException extends Exception
+class PersistenceException extends Exception
+
+Main ..> HttpRouter : creates
+HttpRouter o-- TrendRepository
+HttpRouter o-- CountryRepository
+HttpRouter o-- ProjectRepository
+HttpRouter o-- AIEngine
+TrendRepository o-- Trend : plain array
+TrendRepository ..> TrendGenerator : generates
+CountryRepository o-- String : plain array
+ProjectRepository o-- SavedProject : plain array
+SavedProject ..> Trend : references
+AIEngine ..> ContentIdea : creates
+AIEngine ..> WordBank : uses
+AIEngine ..> Randomizer : uses
+AIEngine ..> TrendRepository : isSafeName
+ContentIdea o-- Trend : reference
+GoogleTrendsFetcher ..> GoogleTrend : creates
+HttpRouter ..> GoogleTrendsFetcher : uses
+HttpRouter ..> GoogleSearchTrend : builds
+
+Trend <|-- DanceTrend
+Trend <|-- MemeTrend
+Trend <|-- PlaceTrend
+Trend <|-- AudioTrend
+Trend <|-- GoogleSearchTrend
+ContentIdea <|-- VideoIdea
+ContentIdea <|-- ReelIdea
+Exception <|-- TrendNotFoundException
+Exception <|-- InvalidUserIdeaException
+Exception <|-- InvalidCountryException
+Exception <|-- PersistenceException
+
+@enduml

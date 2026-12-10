@@ -1,0 +1,8 @@
+// TrendForge frontend - all processing happens in the Java backend.
+// This file only renders and sends fetch() requests to it.
+let currentTrend = null;
+let currentIdeas = [];
+let selectedIdea = null;
+let currentScript = null;
+let currentCountry = "Global"; // default: worldwide trends
+let currentSource = "local"; // "local" (built-in) or "google" (Google Trends)

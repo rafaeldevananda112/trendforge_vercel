@@ -1,0 +1,4 @@
+# TrendForge country list. One country name per line. "Global" is implicit and always first.
+Dominican Republic
+Philippines
+United States

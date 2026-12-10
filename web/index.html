@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrendForge - AI Trend Copier</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo" onclick="showFeed()">🔥 TrendForge</div>
+  <nav>
+    <button class="nav-btn" id="nav-feed" onclick="showFeed()">Trends</button>
+    <button class="nav-btn" id="nav-projects" onclick="showProjects()">My Projects</button>
+    <button class="theme-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+  </nav>
+</header>
+<main>
+  <!-- SCREEN 1: trend feed -->
+  <section id="screen-feed">
+    <h1>What's viral right now</h1>
+    <p class="subtitle">Pick a trend as your theme — the AI will help you copy it.</p>
+    <div class="filter-bar">
+      <span class="filter-label">Country:</span>
+      <div class="country-dd">
+        <button id="country-select" class="country-select" onclick="toggleDropdown()"></button>
+        <input id="country-search" class="country-search" type="text"
+               placeholder="Type to search countries..." oninput="filterCountries()"
+               style="display:none" autocomplete="off">
+        <div id="country-panel" class="country-panel" style="display:none"></div>
+      </div>
+      <button class="filter-label remove-x" id="remove-country-btn" onclick="removeSelectedCountry()"
+              style="display:none" title="Remove this country from the list">✕ remove</button>
+    </div>
+    <div class="source-toggle">
+      <span class="filter-label">Source:</span>
+      <button id="src-local" class="src-btn active" onclick="setSource('local')">🔥 Built-in feed</button>
+      <button id="src-google" class="src-btn" onclick="setSource('google')">🔍 Google Trends</button>
+    </div>
+    <div id="trend-grid" class="grid"></div>
+  </section>
+
+  <!-- SCREEN 2: trend detail -->
+  <section id="screen-detail" class="hidden">
+    <button class="back" onclick="showFeed()">← Back to trends</button>
+    <div class="detail-head">
+      <h1 id="d-name"></h1>
+      <div class="badges"><span id="d-platform" class="badge"></span><span id="d-category" class="badge"></span></div>
+    </div>
+    <div class="card">
+      <h3>What is it?</h3>
+      <p id="d-desc"></p>
+    </div>
+    <div class="card">
+      <h3>How to copy it</h3>
+      <ol id="d-steps" class="steps"></ol>
+    </div>
+    <div class="card">
+      <h3>Your own idea (optional)</h3>
+      <p class="hint">Describe how you'd copy this trend — the AI will sharpen it. Leave empty to let the AI decide.</p>
+      <textarea id="own-idea" rows="3" placeholder="e.g. I'll do the dance in my school uniform during lunch break"></textarea>
+    </div>
+    <button class="big-btn" onclick="getIdeas()">✨ Get AI Ideas</button>
+  </section>
+
+  <!-- SCREEN 3: idea picker -->
+  <section id="screen-ideas" class="hidden">
+    <button class="back" onclick="showDetail(currentTrend.id)">← Back</button>
+    <h1 id="i-title"></h1>
+    <p class="subtitle">Pick the concept you want the AI to turn into a video.</p>
+    <div id="idea-grid" class="grid"></div>
+    <div class="mode-row">
+      <label><input type="radio" name="mode" value="auto" checked> Auto-edit script (full breakdown)</label>
+      <label><input type="radio" name="mode" value="rundown"> Quick rundown (bullets)</label>
+    </div>
+    <button class="big-btn" onclick="getScript()">🎬 Generate Video</button>
+  </section>
+
+  <!-- SCREEN 4: result -->
+  <section id="screen-result" class="hidden">
+    <button class="back" onclick="getIdeasAgain()">← New ideas</button>
+    <div class="result-card">
+      <div class="result-head">
+        <div id="r-title" class="result-title"></div>
+        <div id="r-meta" class="badges"></div>
+      </div>
+      <div id="r-script" class="script-body"></div>
+    </div>
+    <div class="result-actions">
+      <button class="big-btn" onclick="saveProject()">💾 Save Project</button>
+      <button class="big-btn secondary" onclick="getScript()">🎲 Regenerate</button>
+    </div>
+  </section>
+
+  <section id="screen-projects" class="hidden">
+    <h1>My Projects</h1>
+    <p class="subtitle">Saved scripts live forever — even after closing the app.</p>
+    <div id="project-list"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="app.js?v=5"></script>
+</body>
+</html>

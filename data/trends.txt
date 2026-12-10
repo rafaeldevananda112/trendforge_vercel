@@ -1,0 +1,61 @@
+# TrendForge trend database. Format: id|Type|name|platform|popularity|daysSinceViral|country
+1|Meme|Chaotic Screaming Meme|Twitter/X|82|8|Thailand|1795945559151
+2|Dance|Static Pace|TikTok|71|3|Global|1796377559151
+3|Dance|Sunset Snap|TikTok|77|9|Global|1795859159151
+4|Dance|Sugar Pace|Twitter/X|90|6|Italy|1796118359151
+5|Dance|Storm Pace|Instagram|95|1|Italy|1796550359151
+6|Meme|Pookie Confession Meme|TikTok|56|7|Singapore|1796031959151
+7|Meme|Delulu Starter Pack|TikTok|69|4|Singapore|1796291159151
+8|Meme|Brainrot Confession Meme|Twitter/X|74|0|Taiwan|1796636759151
+9|Meme|Fanum Era Meme|YouTube Shorts|80|7|Global|1796031959151
+10|Place|Bamboo Forest Pavilion Shanghai|Instagram|93|2|China|1796463959151
+11|Place|Sunken Temple Ridge Da Lat|TikTok|98|0|Global|1796636759151
+12|Place|Emerald Rice Terraces Bay Santorini|Twitter/X|59|5|Global|1796204759151
+13|Place|Glass Floor Cafe Kyoto|YouTube Shorts|72|0|Global|1796636759151
+14|Place|Cliffside Infinity Falls Iceland|Instagram|77|8|Global|1795945559151
+15|Audio|Ominous Choir Nightcore Cut|TikTok|83|3|Global|1796377559151
+16|Audio|Dnb Break Audio Trend|Twitter/X|96|0|Global|1796636759151
+17|Audio|Phonk Edit Vocal Chop|Twitter/X|56|6|Global|1796118359151
+18|Audio|Metal Squeak Loop|Instagram|62|3|Thailand|1796377559151
+19|Dance|Sugar Skim|TikTok|75|9|Thailand|1795859159151
+20|Dance|Storm Twirl|TikTok|80|4|India|1796291159151
+21|Dance|Echo Loop|Twitter/X|86|1|India|1796550359151
+22|Dance|Cold Snap Skim|Instagram|99|7|India|1796031959151
+23|Dance|Frostbite Twirl|TikTok|59|4|Brazil|1796291159151
+24|Meme|Brainrot Raid Format|TikTok|65|9|Brazil|1795859159151
+25|Meme|Mewing Streamer Brainrot|Twitter/X|78|7|Brazil|1796031959151
+26|Meme|Aura Raid Format|YouTube Shorts|83|2|South Korea|1796463959151
+27|Meme|Cringe Streamer Brainrot|Instagram|89|7|South Korea|1796031959151
+28|Place|Velvet Desert Garden Bangkok|TikTok|57|5|Thailand|1796204759151
+29|Place|Hidden Rooftop Night Market|Twitter/X|62|0|Global|1796636759151
+30|Place|Mirror Lake Street Tokyo|YouTube Shorts|68|8|Global|1795945559151
+31|Place|Mystic Hot Spring Lagoon|Instagram|81|3|Philippines|1796377559151
+32|Audio|Orchestral Rise Aesthetic|TikTok|86|0|Philippines|1796636759151
+33|Audio|Hyperpop Mashup Beat Switch|TikTok|92|6|Philippines|1796118359151
+34|Audio|Anime Opening Edit Beat Switch|Twitter/X|60|1|Global|1796550359151
+35|Audio|Retro Synthwave Vocal Chop|Instagram|65|8|Global|1795945559151
+36|Audio|Sped-up Lofi Bass Boost Edit|TikTok|71|4|Global|1796291159151
+37|Dance|Cold Snap Shuffle|TikTok|84|1|Global|1796550359151
+38|Dance|Frostbite Two-Step|Twitter/X|89|7|Global|1796031959151
+39|Dance|Ripple Shuffle|YouTube Shorts|95|4|Global|1796291159151
+40|Dance|Cherry Shuffle|Instagram|63|9|Global|1795859159151
+41|Meme|Mewing Explained Meme|TikTok|68|5|Global|1796204759151
+42|Meme|Aura Screaming Meme|Twitter/X|74|2|Global|1796463959151
+43|Meme|Cringe Explained Meme|YouTube Shorts|87|7|Spain|1796031959151
+44|Meme|Pookie Checklist Meme|Instagram|92|5|Spain|1796204759151
+45|Place|Mystic Hot Spring Skywalk Bali|TikTok|98|0|Global|1796636759151
+46|Place|Dawn Turquoise Cliffs Bali|TikTok|66|7|Global|1796031959151
+47|Place|Bamboo Forest Cove El Nido|Twitter/X|71|3|Philippines|1796377559151
+48|Place|Sunken Temple Pier Cebu|Instagram|77|8|Philippines|1795945559151
+49|Place|Mystic Hot Spring Trail Seoul|TikTok|90|6|South Korea|1796118359151
+50|Audio|City Pop Revival Season Sound|TikTok|95|1|Singapore|1796550359151
+51|Audio|Viral Voiceover Nightcore Cut|Twitter/X|56|8|Germany|1795945559151
+52|Audio|Corn Kid Remix Audio Trend|Instagram|69|4|Germany|1796291159151
+53|Audio|Chip Tune Trend Sound|Instagram|74|1|Germany|1796550359151
+54|Dance|Ripple Slide|TikTok|80|6|Canada|1796118359151
+55|Dance|Cherry Drop Challenge|Twitter/X|93|4|Canada|1796291159151
+56|Dance|Butterfly Drop Challenge|YouTube Shorts|98|9|Thailand|1795859159151
+57|Dance|Static Slide|Instagram|59|5|Thailand|1796204759151
+58|Dance|Sunset Drop Challenge|TikTok|71|2|Thailand|1796463959151
+59|Meme|Doom Era Meme|Twitter/X|77|7|India|1796031959151
+60|Meme|Pookie Tier List|Twitter/X|83|5|India|1796204759151

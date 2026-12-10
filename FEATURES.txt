@@ -1,0 +1,314 @@
+================================================================================
+TRENDFORGE - AI TREND COPIER : COMPLETE FEATURE DOCUMENTATION
+================================================================================
+
+WHAT THE APP DOES (one paragraph)
+--------------------------------------------------------------------------------
+TrendForge shows the user what is currently viral on social media (TikTok
+dances, Instagram meme/brainrot formats, viral places, viral sounds). The
+user picks one trend as their theme, asks the built-in AI "what is this
+trend" and "how do I copy it", then either chooses one of three AI-generated
+video concepts or types their own idea. The AI finally produces either a
+full auto-edit script (shot-by-shot with timecodes, sound, caption and
+hashtags) or a quick rundown of how the video should turn out. Finished
+scripts can be saved as projects, and saved projects survive an app restart
+because they are written to a text file.
+
+
+USER ROLES
+--------------------------------------------------------------------------------
+One user type: a content creator who wants to ride a viral trend.
+They need no account - the app is single-user, local, and instant.
+
+
+SCREENS (GUI)
+--------------------------------------------------------------------------------
+The app is a single-page website with 5 screens (views switched in JS,
+no page reloads):
+
+1. TREND FEED (front page)
+   - Shows ALL trends as cards, ranked hottest-first. Every feed load
+     refreshes the data: expired trends (older than 14 days) are purged
+     and replaced by newly generated ones (see R1b), so the feed always
+     looks current.
+   - Each card leads with a PROMINENT COLORED PLATFORM STRIP showing
+     where the trend is trending (TikTok green, Instagram pink gradient,
+     YouTube red, Twitter/X blue) with a platform icon. Below it:
+     trend name, category badge (Dance / Meme / Place / Audio), country
+     badge with real flag image, popularity score out of 100, "viral N
+     days ago", and a heat bar.
+   - COUNTRY DROPDOWN above the grid: a custom dropdown (native selects
+     cannot show images) where "Global" with a UN globe image is always
+     the first row and the default. Below it the saved countries (with
+     trend counts), then every one of the 195 UN-recognised countries,
+     each showing its REAL FLAG IMAGE (web/flags/<iso>.png, served by
+     the Java backend). The panel has a search box to filter by name.
+     Selecting a country re-fetches the feed filtered to that country's
+     trends PLUS all Global trends (worldwide trends are viral
+     everywhere). Selecting an unsaved country automatically adds it to
+     the saved list (via the backend), so the dropdown doubles as the
+     "add country" feature.
+   - Every trend card's country badge also shows the real flag image.
+   - COUNTRY REMOVAL: when a non-Global country is selected, a red
+     "✕ remove" button appears next to the dropdown. Clicking it asks
+     for confirmation, removes the country from the saved list, and
+     automatically moves its trends back to "Global" so no trend ever
+     points at a missing country. "Global" itself can never be removed.
+     The saved list lives in data/countries.txt and survives restarts.
+   - Platform badges cover TikTok, Instagram, YouTube Shorts and
+     Twitter/X.
+2. TREND DETAIL
+   - "What is it?" - a paragraph explaining the trend (written by the
+     trend's own subclass, so a dance reads differently from a meme).
+   - "How to copy it" - a numbered 6-step guide, also trend-specific.
+   - "Your own idea" - optional text box where the user describes how
+     THEY would copy the trend (validated: minimum 10 characters).
+   - "Get AI Ideas" button -> moves to the idea picker.
+
+3. IDEA PICKER
+   - Shows 3 AI-generated concepts. If the user typed their own idea,
+     the first card is THEIR idea sharpened by the AI, plus 2 AI extras.
+   - Each concept card shows: title, hook (first-2-seconds line), twist,
+     content type (VideoIdea or ReelIdea), estimated duration and
+     difficulty (Easy / Medium / Hard).
+   - Clicking a card selects it (highlighted border).
+   - Mode toggle: "Auto-edit script (full breakdown)" or
+     "Quick rundown (bullets)".
+   - "Generate Video" button -> moves to the result screen.
+
+4. RESULT SCREEN
+   - The script is displayed inside a phone-shaped dark mockup with a
+     sticky title bar - it looks like the video's edit timeline.
+   - Buttons: "Save Project" and "Regenerate" (Regenerate calls the AI
+     again with a fresh seed, so the result is different every time).
+
+5. MY PROJECTS
+   - Lists every saved project with title, trend name, save date.
+   - Click a project to re-open its full script on the result screen.
+   - "Delete" button removes a project (also removed from the file).
+
+
+THE AI FEATURE (Creative Content & Media track)
+--------------------------------------------------------------------------------
+The AI is the class AIEngine.java - a generative engine that works fully
+offline so a live demo can never break:
+
+- IDEA GENERATION: combines title prefixes, title nouns, hook templates
+  and twist templates with the chosen trend's own vocabulary. The trend
+  name is injected into hooks ("%NAME%" placeholders).
+- USER IDEA REFINEMENT (follows the user's intent): a key-phrase
+  extractor drops filler words from the user's idea and keeps the
+  content words (e.g. "do the dance in the school canteen with my
+  friends" -> "dance school canteen friends"). That key phrase drives
+  the concept: the title becomes "Your Concept: <key> x <Category>
+  Edition", the hook is built FROM the idea (e.g. "watch <key> become
+  the next big format"), and the twist keeps the user's full text as
+  the core with an AI format-spin added. User ideas are also validated:
+  minimum 10 characters and the safe-for-work filter both apply.
+- USER-IDEA SCRIPTS: when generating the auto-edit script from a user
+  concept, the shot descriptions weave the key phrase through the
+  middle shots ("set the scene for <key>", "build <key> beat by beat",
+  "payoff: <key> lands") so the video visibly follows the user's idea
+  instead of a generic template.
+- AUTO-EDIT SCRIPT: a 6-shot list where every shot gets a timecode range
+  (e.g. [00-04s]), a camera angle from the trend vocabulary, a shot
+  purpose (hook / setup / build-up / THE MOMENT / payoff / loop frame),
+  a duration of 2-5 seconds and a transition note between shots. Then it
+  appends the twist, sound instruction, a ready-to-post caption, a call
+  to action, the hashtag set and posting tips.
+- QUICK RUNDOWN: a 9-bullet summary (what it is, structure, length, key
+  shot, key transition, hook, twist, must-do, CTA).
+- VARIATION: every request uses a fresh seed (the current clock), so
+  "Generate again" always gives different output, but the same seed
+  always gives the same output (deterministic, testable).
+- TREND-SPECIFIC OUTPUT: each trend type (Dance / Meme / Place / Audio)
+  contributes its own camera angles, transitions, tips and hashtags
+  through the polymorphic getVocabulary() method.
+
+BUSINESS RULES
+--------------------------------------------------------------------------------
+R1  Trends are ranked by heat score = popularity - (days since viral x 1.5),
+    floored at 5, sorted descending (insertion sort in TrendRepository).
+R1b FEED REFRESH + EXPIRY: trend age is computed in real time from a
+     stored createdAt timestamp. On every feed load (GET /api/trends)
+     the backend purges trends older than 14 days, and tops the feed
+     back up to at least 60 trends with freshly generated random ones
+     (TrendGenerator), so the front page is a long scrolling feed that
+     always looks current. Place trends are generated with a country
+     that matches their location name (e.g. "Skywalk Bali" ->
+     Indonesia, "Cafe Kyoto" -> Japan) or Global, so the card flag
+     always fits the place; dance/meme/audio trends keep random
+     countries since they genuinely trend anywhere.
+R2e GOOGLE TRENDS SOURCE: the front page has a Source toggle -
+     "Built-in feed" (default, offline, always works) and "Google
+     Trends" (live). The Google source fetches Google Trends' public
+     RSS feed (trends.google.com/trending/rss, no API key) through the
+     Java backend (GoogleTrendsFetcher). On Global it merges SIX
+     regions (US, GB, PH, ID, IN, BR) into a 60-card feed, shuffled
+     on every refresh. Google cards are fully clickable: a
+     GoogleSearchTrend is a real Trend subclass with its own describe()
+     and copySteps() and its own AI word bank, so the WHOLE pipeline
+     (What is it / How to copy / AI ideas / scripts) works identically
+     to built-in trends. If the network is unavailable the backend
+     automatically falls back to the built-in feed and the frontend
+     shows a toast, so a live demo never breaks.
+R2f DARK MODE: a moon/sun toggle in the header switches the entire
+     app between light and dark themes via CSS variables. The choice
+     persists in localStorage and is restored on load.
+R2  A trend is "HOT" (front page badge) when it went viral <= 3 days ago.
+R2b The front page defaults to the GLOBAL view (all trends, no filter).
+     Choosing a country chip filters the feed to that country's trends
+     plus Global trends (a worldwide trend is viral in every country).
+R2d SAFE-FOR-WORK FILTER: all generated trend names come from clean
+     word banks, and every trend loaded from data/trends.txt is checked
+     against a banned-words list (adult slang, case-insensitive).
+     Matching lines are skipped with a console log message, so even a
+     hand-edited file cannot put 18+ content on the front page.
+R2c Country management rules: "Global" is always present, is the default
+     be 1-40 characters and unique (case-insensitive). Removing a country
+     moves all of its trends back to "Global" automatically.
+R4  A user idea must be at least 10 non-space characters, otherwise the
+    custom InvalidUserIdeaException is thrown and shown as an error toast.
+R5  Requesting a trend or project id that does not exist throws
+    TrendNotFoundException (HTTP 400 with the message in JSON).
+R6  Project ids are always max(existing)+1, never reused after delete.
+R7  Instagram trends produce ReelIdea concepts (12-18s, save-bait ending);
+    TikTok and YouTube Shorts produce VideoIdea concepts (20-35s).
+R8  All file writes go through PersistenceException handling; a failed
+    write returns HTTP 500 with the reason instead of crashing the server.
+data/trends.txt     - the trend "database". Auto-created with 22 seeded
+                      trends, then auto-topped-up to 60+ on the first
+                      feed load. One trend per line:
+                      id|Type|name|platform|popularity|daysSinceViral|country|createdAt
+                      Lines starting with # are comments. You can edit
+                      this file in Notepad to add your own trends.
+data/countries.txt  - the managed country list for the filter bar, one
+                      country name per line ("Global" is implicit and
+                      always first). Created when you add a country.
+Both files are reloaded when the program restarts (rule compliance).
+
+HTTP API (frontend -> Java backend connection)
+--------------------------------------------------------------------------------
+GET  /api/trends                ranked trend feed for the front page
+                                 (optional ?country=X filter; "Global" or
+GET  /api/trends                ranked trend feed for the front page
+                                 (optional ?country=X filter; ?source=google
+                                 serves LIVE Google Trends via RSS with
+                                 automatic offline fallback to the
+                                 built-in feed)
+GET  /api/countries             managed country list for the filter
+                                 chips (name, isGlobal, trendCount)
+POST /api/countries             body {name} -> add a country (validated)
+POST /api/countries/delete      body {name} -> remove a country; its
+                                 trends are moved back to Global
+GET  /api/trends/{id}           "what is X" (description text)
+GET  /api/trends/{id}/guide     "how to copy X" (6 steps)
+GET  /api/trends/{id}/ideas     3 fresh AI concepts
+POST /api/ideas                 body {trendId, userIdea?} -> concepts
+                                 (refines user idea when present)
+POST /api/script                body {trendId, userIdea?, mode} ->
+                                 "auto" = full script, "rundown" = bullets
+GET  /api/projects              list saved projects
+GET  /api/projects/{id}         one project incl. full script
+POST /api/projects              body {trendId, ideaTitle, scriptText} -> save
+POST /api/projects/delete       body {id} -> delete
+Everything else (/, /style.css, /app.js) serves the static frontend from
+the web/ folder - the Java server is the ONLY server the app needs.
+
+JAVA CODING RESTRICTIONS - HOW EACH ONE IS MET
+--------------------------------------------------------------------------------
+1. NO JAVA COLLECTIONS (no java.util.*)
+   - TrendRepository uses Trend[200] + int count.
+   - ProjectRepository uses SavedProject[500] + int count.
+   - AIEngine output arrays are plain ContentIdea[3].
+   - Sorting is a hand-written insertion sort.
+   - Randomness is a hand-written LCG (Randomizer.java), not
+     java.util.Random.
+   - JSON is written by JsonWriter.java and parsed by JsonParser.java
+     (both hand-written with String/StringBuilder only).
+   - String splitting is done with manual char loops, not String.split.
+   The only imports in the whole backend are java.io, java.net and the
+   JDK's own HTTP server - all allowed I/O plumbing, not collections.
+
+2. PLAIN ARRAYS + COUNTER
+   - Every repository loop runs to `count`, not array.length.
+
+3. INHERITANCE & POLYMORPHISM (two hierarchies)
+   a) abstract Trend -> DanceTrend / MemeTrend / PlaceTrend / AudioTrend
+      Each overrides describe() (what the trend is), copySteps() (how to
+      copy it) and getVocabulary() (word banks for the AI). The HTTP
+      router stores them as Trend and calls the overridden methods -
+      that IS the polymorphism.
+   b) abstract ContentIdea -> VideoIdea / ReelIdea
+      Each overrides structure() and estimatedDuration().
+
+4. CUSTOM EXCEPTIONS (thrown AND caught)
+   - TrendNotFoundException      - thrown by findById/parseId and project
+                                   lookups; caught in the router -> 400.
+   - InvalidUserIdeaException    - thrown by refineUserIdea and save
+                                   validation; caught in the router -> 400.
+   - PersistenceException        - thrown by both repositories on IO
+                                   failure; caught at startup AND in the
+                                   router -> 500.
+   - InvalidCountryException   - thrown by CountryRepository.add/remove
+                                   when a country name is empty, too
+                                   long, a duplicate, or the reserved
+                                   "Global"; caught in the router -> 400.
+   All four extend Exception and carry a message shown to the user.
+5. FILE I/O
+   - BufferedReader/FileReader for loading, BufferedWriter/FileWriter for
+     saving, both in finally blocks with closeQuietly().
+   - Auto-creation of data/ and the seed file on first run.
+
+HOW TO DEMO (suggested 3-minute flow)
+--------------------------------------------------------------------------------
+1. Run run.bat -> browser opens.
+2. Front page: point out ranking, HOT badges, platform/category types.
+3. Click "NPC Streamer Brainrot" -> show "What is it" and the 6 steps.
+4. Type your own idea in the box -> Get AI Ideas -> your idea is first.
+5. Pick a concept, keep "Auto-edit script" -> Generate Video.
+6. Show the phone mockup: timecodes, shots, hashtags.
+7. Hit Regenerate once - different script, same trend.
+8. Save Project -> open My Projects -> stop the server (Ctrl+C), start
+   it again, open My Projects -> the project is still there (File I/O!).
+9. Bonus: open data/trends.txt in Notepad, add a line, restart, it
+   appears on the front page.
+
+FILE MAP
+--------------------------------------------------------------------------------
+run.bat                    compile + start + open browser
+README.md                  quick start + compliance table
+FEATURES.txt               this file
+src/trendforge/
+  Main.java                entry point: load files, start server
+  HttpRouter.java          HTTP server, API routing, static files
+  JsonWriter.java          hand-written JSON serializer
+  JsonParser.java          hand-written JSON request parser
+  Trend.java               abstract parent (hierarchy 1)
+  DanceTrend.java          dance trends (TikTok style)
+  MemeTrend.java           meme/brainrot trends (IG style)
+  PlaceTrend.java          viral places (travel style)
+  AudioTrend.java          viral sounds (audio style)
+  ContentIdea.java         abstract parent (hierarchy 2)
+  VideoIdea.java           TikTok/Shorts concept
+  ReelIdea.java            Instagram Reels concept
+  WordBank.java            per-trend word banks
+  AIEngine.java            the AI generator (ideas/scripts/rundowns)
+  TrendRepository.java     array+counter storage, file I/O, ranking
+  ProjectRepository.java   array+counter storage, file I/O
+  SavedProject.java        saved project model + (de)serialization
+  CountryRepository.java    managed country list, Global locked, file I/O
+  TrendGenerator.java       random trend generator for feed refreshes
+  GoogleTrendsFetcher.java  live Google Trends RSS fetch + parser
+  GoogleSearchTrend.java  Google trend as full Trend (clickable, same pipeline)
+  GoogleTrend.java          one Google Trends search result
+  InvalidUserIdeaException.java
+  InvalidCountryException.java
+  PersistenceException.java
+web/
+  index.html               the 5 screens
+  style.css                light + dark themes (CSS variables), modern polish
+  app.js                   fetch() calls, rendering, source toggle, dark mode
+  flags/                   196 PNG flag images (195 countries + globe)
+data/                      (auto-created) trends.txt, projects.txt,
+                           countries.txt
